@@ -2,7 +2,17 @@
   "permissions": {
     "allow": [
       "Bash(git *)",
-      "Bash(npm install *)"
+      "Bash(npm install *)",
+      "Bash(npm run *)",
+      "Bash(cat C:\\\\\\\\Users\\\\\\\\faren\\\\\\\\AppData\\\\\\\\Local\\\\\\\\Temp\\\\\\\\claude\\\\\\\\C--Users-faren-Desktop-gmae\\\\\\\\1f1d8dee-ff1c-40bc-9c3f-173377f62014\\\\\\\\tasks\\\\\\\\bkxc3xi9k.output)",
+      "WebFetch(domain:localhost)",
+      "Bash(curl -s http://localhost:5173)",
+      "Bash(curl -s --connect-timeout 5 http://192.168.30.177:5173)",
+      "Bash(netsh advfirewall *)",
+      "Bash(ipconfig)",
+      "Bash(npx tsc *)",
+      "Bash(curl *)",
+      "Bash(gh run *)"
     ]
   }
 }

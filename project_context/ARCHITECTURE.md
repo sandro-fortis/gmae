@@ -21,7 +21,14 @@ If you are orienting from scratch, start with:
 - `app/src/ui/sprites.ts`: Theme-aware sprite path resolution.
 - `app/src/debug/DebugPanel.tsx`: Debug panel UI.
 - `app/src/debug/DataEditorOverlay.tsx`: Data editor overlay.
+- `app/src/engine/types.ts`: Game types (phases, creatures, state).
+- `app/src/engine/fishingEngine.ts`: Core fishing game logic (state machine, physics, spawning, collision).
+- `app/src/components/FishingGame.tsx`: Main game component — renders all phases, handles input, runs game loop.
+- `app/src/components/CreatureShape.tsx`: SVG creature shapes (silhouette + colored).
+- `app/src/components/Inventory.tsx`: Inventory overlay with creature collection.
+- `scripts/gameConfig.ts`: All tunable game parameters (speeds, timings, distances, probabilities).
 - `data/config.csv`: Global tunables.
+- `data/creatures.csv`: Creature type definitions (id, name, rarity, size, color).
 
 ## Data flow
 
@@ -36,7 +43,9 @@ If you are orienting from scratch, start with:
 | React UI / overlays | `app/src/App.tsx` + `app/src/components/*` |
 | Game state + rules | `app/src/engine/*` (create files as needed) |
 | Data loading + validation | `app/src/data/loadData.ts` |
-| Tuning values | `data/config.csv` or new CSV files (document in DATA.md) |
+| Tuning values | `data/config.csv`, `data/creatures.csv`, or `scripts/gameConfig.ts` |
+| Fishing game logic | `app/src/engine/fishingEngine.ts` |
+| Fishing game rendering | `app/src/components/FishingGame.tsx` |
 | Sprite assets | `data/sprites/themes/default/...` |
 | Theme switching | `app/src/ui/sprites.ts` (setTheme function) |
 | Debug tools | `app/src/debug/*` |

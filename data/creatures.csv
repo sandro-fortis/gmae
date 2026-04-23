@@ -1,0 +1,7 @@
+id,name,rarity,size,color
+small_fish,Small Fish,common,1.0,#4A90D9
+big_fish,Big Fish,uncommon,1.8,#2E5AAC
+shrimp,Shrimp,common,0.6,#E87461
+squid,Squid,uncommon,1.4,#9B59B6
+octopus,Octopus,rare,2.0,#E74C3C
+jellyfish,Jellyfish,common,1.2,#FF69B4

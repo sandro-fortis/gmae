@@ -45,7 +45,7 @@ export default function DataEditorOverlay({ onClose }: DataEditorOverlayProps) {
             onChange={(e) => setSelectedFile(e.target.value)}
           >
             <option value="config.csv">config.csv</option>
-            {/* Add more CSV files as they're created */}
+            <option value="creatures.csv">creatures.csv</option>
           </select>
         </div>
 

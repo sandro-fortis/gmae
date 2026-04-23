@@ -130,8 +130,6 @@ export default function FishingGame() {
       return;
     }
     if (state.phase === "biting") {
-      handlePointerDown(state, x);
-      spawnReelingCreaturesWithTypes(state, typesRef.current);
       return;
     }
     handlePointerDown(state, x);
@@ -247,38 +245,51 @@ export default function FishingGame() {
           }}
         />
 
-        {/* Boat */}
-        <div
-          style={{
-            position: "absolute",
-            left: sw * 0.05,
-            top: -sh * 0.11,
-            zIndex: 3,
-          }}
-        >
-          {/* Boat hull */}
-          <svg width={sw * 0.22} height={sh * 0.06} viewBox="0 0 90 25">
-            <path d="M5,0 L85,0 L75,22 L15,22 Z" fill="#C4956A" />
-          </svg>
-          {/* Fisherman */}
-          <div
-            style={{
-              position: "absolute",
-              bottom: sh * 0.045,
-              left: sw * 0.04,
-            }}
-          >
-            <svg width={sw * 0.12} height={sh * 0.09} viewBox="0 0 50 45">
-              {/* Body */}
-              <ellipse cx="25" cy="32" rx="12" ry="13" fill="#2D2D2D" />
-              {/* Head */}
-              <circle cx="25" cy="14" r="8" fill="#2D2D2D" />
-              {/* Hat */}
-              <path d="M14,14 L36,14 L32,6 Q25,0 18,6 Z" fill="#8B4513" />
-              <rect x="12" y="13" width="26" height="3" rx="1" fill="#8B4513" />
-            </svg>
-          </div>
-        </div>
+        {/* Boat + Fisherman */}
+        {(() => {
+          const boatW = sw * 0.22;
+          const boatH = boatW * 0.28;
+          const manW = boatW * 0.5;
+          const manH = manW * 0.9;
+          return (
+            <div
+              style={{
+                position: "absolute",
+                left: sw * 0.05,
+                top: -boatH - boatH * 0.35,
+                width: boatW,
+                height: boatH + manH,
+                zIndex: 3,
+              }}
+            >
+              {/* Fisherman — sits on top of hull */}
+              <svg
+                width={manW}
+                height={manH}
+                viewBox="0 0 50 45"
+                style={{
+                  position: "absolute",
+                  bottom: boatH - 4,
+                  left: boatW * 0.15,
+                }}
+              >
+                <ellipse cx="25" cy="32" rx="12" ry="13" fill="#2D2D2D" />
+                <circle cx="25" cy="14" r="8" fill="#2D2D2D" />
+                <path d="M14,14 L36,14 L32,6 Q25,0 18,6 Z" fill="#8B4513" />
+                <rect x="12" y="13" width="26" height="3" rx="1" fill="#8B4513" />
+              </svg>
+              {/* Hull — bottom edge at y=0 (waterline) */}
+              <svg
+                width={boatW}
+                height={boatH}
+                viewBox="0 0 90 25"
+                style={{ position: "absolute", bottom: 0 }}
+              >
+                <path d="M5,0 L85,0 L75,22 L15,22 Z" fill="#C4956A" />
+              </svg>
+            </div>
+          );
+        })()}
 
         {/* Fishing line */}
         {phase !== "starting" && (
@@ -294,8 +305,8 @@ export default function FishingGame() {
             }}
           >
             <line
-              x1={state.rodX + sw * 0.06}
-              y1={state.rodY + sh * 4 + sh * 0.02}
+              x1={state.rodX}
+              y1={state.rodY + sh * 4}
               x2={state.hookX}
               y2={state.hookY + sh * 4}
               stroke="rgba(0,0,0,0.4)"
@@ -378,25 +389,41 @@ export default function FishingGame() {
 
       {/* Biting reaction prompt */}
       {phase === "biting" && (
-        <div className="absolute inset-0 flex items-center justify-center z-20">
+        <div className="absolute inset-0 z-20 pointer-events-none">
           <div
-            className="px-8 py-4 rounded-xl text-white text-2xl font-bold animate-bounce"
-            style={{ background: "rgba(239,68,68,0.9)" }}
+            className="absolute pointer-events-auto"
+            style={{
+              left: `${state.biteButtonX * 100}%`,
+              top: `${state.biteButtonY * 100}%`,
+              transform: "translate(-50%, -50%)",
+            }}
           >
-            TAP!
-          </div>
-          <div
-            className="absolute bottom-24 w-48 h-2 rounded-full overflow-hidden"
-            style={{ background: "rgba(0,0,0,0.3)" }}
-          >
-            <div
-              className="h-full rounded-full"
-              style={{
-                background: "#EF4444",
-                width: `${Math.max(0, (state.biteTimeRemaining / (state.creatures.find(c => c.id === state.bitingCreatureId)?.reactionWindow || 1)) * 100)}%`,
-                transition: "width 0.05s linear",
+            <button
+              className="px-8 py-4 rounded-xl text-white text-2xl font-bold animate-bounce"
+              style={{ background: "rgba(239,68,68,0.9)", border: "none", cursor: "pointer" }}
+              onPointerDown={(e) => {
+                e.stopPropagation();
+                if (!gameRef.current) return;
+                const rect = containerRef.current?.getBoundingClientRect();
+                if (!rect) return;
+                handlePointerDown(gameRef.current, e.clientX - rect.left);
+                spawnReelingCreaturesWithTypes(gameRef.current, typesRef.current);
               }}
-            />
+            >
+              TAP!
+            </button>
+            <div
+              className="mt-2 w-full h-2 rounded-full overflow-hidden"
+              style={{ background: "rgba(0,0,0,0.3)" }}
+            >
+              <div
+                className="h-full rounded-full"
+                style={{
+                  background: "#EF4444",
+                  width: `${Math.max(0, (state.biteTimeRemaining / state.biteWindowTotal) * 100)}%`,
+                }}
+              />
+            </div>
           </div>
         </div>
       )}

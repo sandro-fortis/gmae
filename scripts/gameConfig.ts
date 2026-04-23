@@ -24,16 +24,18 @@ export const gameConfig = {
   creatureCountMax: 8,
   creatureSpawnHeightMinPct: 20,
   creatureSpawnHeightMaxPct: 80,
-  creatureSwimSpeedMin: 0.25,
-  creatureSwimSpeedMax: 0.55,
+  creatureSwimSpeedMin: 0.15,
+  creatureSwimSpeedMax: 0.50,
   creatureBaseSizePct: 10,
+  creatureSizeMin: 1.0,
+  creatureSizeMax: 4.5,
 
   // ── Fishing Phase: Bite Mechanics ───────────────
-  biteProbabilityMinPct: 20,
-  biteProbabilityMaxPct: 50,
+  biteProbabilityMinPct: 10,
+  biteProbabilityMaxPct: 40,
   biteDistancePct: 7,
-  reactionWindowMin: 1,
-  reactionWindowMax: 2,
+  reactionWindowMin: 0.75,
+  reactionWindowMax: 1.75,
 
   // ── Fishing Phase: Sinker ───────────────────────
   sinkerHorizontalRangePct: 30,

@@ -27,6 +27,7 @@ export interface ActiveCreature {
   biteProbability: number;
   reactionWindow: number;
   inProximity: boolean;
+  biteCooldown: number;
 }
 
 export interface CaughtCreature {
@@ -61,6 +62,9 @@ export interface GameState {
 
   bitingCreatureId: number | null;
   biteTimeRemaining: number;
+  biteWindowTotal: number;
+  biteButtonX: number;
+  biteButtonY: number;
 
   currentCatch: CaughtCreature[];
 

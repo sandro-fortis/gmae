@@ -37,6 +37,9 @@ export function createGameState(sw: number, sh: number): GameState {
     spawnTimer: 0,
     bitingCreatureId: null,
     biteTimeRemaining: 0,
+    biteWindowTotal: 0,
+    biteButtonX: 0.5,
+    biteButtonY: 0.5,
     currentCatch: [],
     reelingHookScreenX: sw / 2,
     reelingSpeedMultiplier: 1,
@@ -44,8 +47,8 @@ export function createGameState(sw: number, sh: number): GameState {
     pointerX: sw / 2,
     sw,
     sh,
-    rodX: sw * 0.15,
-    rodY: -sh * 0.08,
+    rodX: sw * 0.16,
+    rodY: -sw * 0.02,
   };
 }
 
@@ -149,12 +152,23 @@ export function updateGame(
 }
 
 function updateCasting(state: GameState) {
-  const progress = state.phaseTime / gameConfig.castAnimationDuration;
-  state.hookY = lerp(state.rodY, 0, Math.min(1, progress));
+  const t = Math.min(1, state.phaseTime / gameConfig.castAnimationDuration);
 
-  if (progress >= 1) {
+  const startX = state.rodX;
+  const endX = state.sw * 0.5;
+  const startY = state.rodY;
+  const endY = 0;
+  const peakY = startY - state.sh * 0.35;
+
+  // Quadratic bezier: start -> peak (top of arc) -> end (water surface)
+  const oneMinusT = 1 - t;
+  state.hookX = oneMinusT * oneMinusT * startX + 2 * oneMinusT * t * ((startX + endX) / 2) + t * t * endX;
+  state.hookY = oneMinusT * oneMinusT * startY + 2 * oneMinusT * t * peakY + t * t * endY;
+
+  if (t >= 1) {
     state.phase = "diving";
     state.phaseTime = 0;
+    state.hookX = endX;
     state.hookY = 0;
   }
 }
@@ -164,7 +178,8 @@ function updateDiving(state: GameState) {
   const eased = easeInOut(progress);
   state.cameraY = lerp(state.startingCameraY, state.fishingCameraY, eased);
 
-  const hookScreenY = state.sh * 0.5;
+  // Smoothly move hook from waterline (85% screen) to center (50% screen)
+  const hookScreenY = lerp(state.sh * 0.85, state.sh * 0.5, eased);
   state.hookY = state.cameraY + hookScreenY;
   state.hookX = state.sw / 2;
 
@@ -232,6 +247,7 @@ function updateCreaturePositions(state: GameState, dt: number) {
   for (let i = state.creatures.length - 1; i >= 0; i--) {
     const c = state.creatures[i];
     c.worldX += c.speed * c.direction * dt;
+    if (c.biteCooldown > 0) c.biteCooldown -= dt;
 
     const offLeft = c.direction === -1 && c.worldX < -c.width;
     const offRight = c.direction === 1 && c.worldX > state.sw + c.width;
@@ -285,7 +301,8 @@ function spawnFishingCreature(
   const ct = creatureTypes[typeIndex];
 
   const baseSize = (cfg.creatureBaseSizePct / 100) * sw;
-  const creatureSize = baseSize * ct.size;
+  const clampedSize = Math.max(cfg.creatureSizeMin, Math.min(cfg.creatureSizeMax, ct.size));
+  const creatureSize = baseSize * clampedSize;
   const direction: 1 | -1 = Math.random() < 0.5 ? 1 : -1;
   const speed = randomInRange(cfg.creatureSwimSpeedMin, cfg.creatureSwimSpeedMax) * sw;
 
@@ -309,6 +326,7 @@ function spawnFishingCreature(
     ),
     reactionWindow: randomInRange(cfg.reactionWindowMin, cfg.reactionWindowMax),
     inProximity: false,
+    biteCooldown: 0,
   });
 }
 
@@ -316,6 +334,8 @@ function checkBiteProximity(state: GameState) {
   const biteDistPx = (gameConfig.biteDistancePct / 100) * state.sw;
 
   for (const creature of state.creatures) {
+    if (creature.biteCooldown > 0) continue;
+
     const cx = creature.worldX + creature.width / 2;
     const cy = creature.worldY + creature.height / 2;
     const dx = cx - state.hookX;
@@ -330,6 +350,9 @@ function checkBiteProximity(state: GameState) {
           state.phaseTime = 0;
           state.bitingCreatureId = creature.id;
           state.biteTimeRemaining = creature.reactionWindow;
+          state.biteWindowTotal = creature.reactionWindow;
+          state.biteButtonX = randomInRange(0.25, 0.75);
+          state.biteButtonY = randomInRange(0.25, 0.75);
           return;
         }
       }
@@ -347,6 +370,7 @@ function updateBiting(state: GameState, dt: number) {
     );
     if (creature) {
       creature.inProximity = false;
+      creature.biteCooldown = 3;
     }
     state.bitingCreatureId = null;
     state.phase = "fishing";
@@ -385,6 +409,7 @@ function spawnReelingCreatures(state: GameState) {
       biteProbability: 0,
       reactionWindow: 0,
       inProximity: false,
+      biteCooldown: 0,
     });
   }
 }
@@ -403,7 +428,8 @@ export function spawnReelingCreaturesWithTypes(
     const typeIndex = pickCreatureType(creatureTypes);
     const ct = creatureTypes[typeIndex];
     const baseSize = (cfg.creatureBaseSizePct / 100) * sw;
-    const creatureSize = baseSize * ct.size;
+    const clampedSize = Math.max(cfg.creatureSizeMin, Math.min(cfg.creatureSizeMax, ct.size));
+    const creatureSize = baseSize * clampedSize;
 
     const worldY = randomInRange(surfaceY, state.hookY - creatureSize);
     const direction: 1 | -1 = Math.random() < 0.5 ? 1 : -1;
@@ -423,6 +449,7 @@ export function spawnReelingCreaturesWithTypes(
       biteProbability: 0,
       reactionWindow: 0,
       inProximity: false,
+      biteCooldown: 0,
     });
   }
 }
